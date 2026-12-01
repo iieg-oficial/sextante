@@ -40,6 +40,7 @@ restore: ## Restaurar un respaldo, con selector
 	run_step 'Up' dc prod up -d
 	run_step 'Esperar' wait_geoserver
 	run_step 'Admin' bash scripts/reset-admin.sh
+	export GEOSERVER_AUTH_FORZAR=basic
 	init_all
 	rule
 	printf '\n'

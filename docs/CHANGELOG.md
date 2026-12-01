@@ -5,6 +5,24 @@ Todos los cambios notables del proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [No publicado]
+
+## [2.16.4] - 2026-12-01
+
+### Corregido
+
+- `make restore` corre el post-arranque con el admin local (`GEOSERVER_AUTH_FORZAR=basic`). El
+  `geoserver_data` de otro entorno trae su filtro de minerva, que valida el token contra un minerva
+  inalcanzable: el REST se colgaba y fallaban `init-oidc` y `init-datastores`. Con basic, `init-oidc`
+  reescribe el filtro y lo demás corre; `GEOSERVER_AUTH_MODE` del `.env` no cambia.
+
+## [2.16.3] - 2026-11-23
+
+### Cambiado
+
+- Imágenes base a Python 3.15 y Node 26.
+- Proxy del socket de Docker en `dhi.io/nginx:1.31.9-alpine3.24`, la imagen hardened de mainline, en lugar de `nginx:1.30.6-alpine`.
+
 ## [2.16.2] - 2026-11-20
 
 ### Corregido
