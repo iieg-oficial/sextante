@@ -102,7 +102,8 @@ make init-gridsets     # crea un gridset en la proyección local
 ```
 
 `init-datastores` es útil al mover un `data_dir` de un servidor a otro: reescribe la conexión de
-todos los stores sin tocar las capas. `init-gridsets` crea el gridset de Jalisco (EPSG:6368) y su
+todos los stores sin tocar las capas. Los stores que leen de una base listada en `POSTGIS_EXTRA_DBS`
+(como `mapalab_vmats`) conservan su base y salen con `Expose primary keys`. `init-gridsets` crea el gridset de Jalisco (EPSG:6368) y su
 extensión: cambia esos valores en `scripts/init-gridsets.sh` por los de tu territorio, o sáltatelo
 y quédate con los gridsets que GeoServer trae.
 
