@@ -13,6 +13,8 @@ if [ -f "$PROJECT_DIR/.env" ]; then
   set +a
 fi
 
+: "${POSTGIS_EXTRA_DBS?POSTGIS_EXTRA_DBS no esta en el .env: lista de bases extra separadas por coma, o vacia}"
+
 GEOSERVER_URL="http://${GEOSERVER_BIND_ADDR:-127.0.0.1}:${GEOSERVER_PORT:-8080}/${GEOSERVER_CONTEXT_ROOT:-sextante}"
 source "$SCRIPT_DIR/lib/gs_curl.sh"
 
@@ -50,6 +52,8 @@ build_datastore_payload() {
   local name=$1
   local schema=$2
   local namespace=$3
+  local database=$4
+  local expose_pk=$5
   local escaped_passwd
   escaped_passwd=$(json_escape "$POSTGIS_PASSWORD")
   cat <<EOJSON
@@ -61,7 +65,7 @@ build_datastore_payload() {
         {"@key": "dbtype",   "\$": "postgis"},
         {"@key": "host",     "\$": "$POSTGIS_HOST"},
         {"@key": "port",     "\$": "$POSTGIS_PORT"},
-        {"@key": "database", "\$": "$POSTGIS_DB"},
+        {"@key": "database", "\$": "$database"},
         {"@key": "schema",   "\$": "$schema"},
         {"@key": "namespace", "\$": "$namespace"},
         {"@key": "user",     "\$": "$POSTGIS_USER"},
@@ -78,7 +82,8 @@ build_datastore_payload() {
         {"@key": "Loose bbox", "\$": "true"},
         {"@key": "Estimated extends", "\$": "true"},
         {"@key": "fetch size", "\$": "1000"},
-        {"@key": "prepare statements", "\$": "true"}
+        {"@key": "prepare statements", "\$": "true"},
+        {"@key": "Expose primary keys", "\$": "$expose_pk"}
       ]
     }
   }
@@ -112,11 +117,28 @@ datastore_request() {
   return 1
 }
 
+es_base_extra() {
+  local base=$1 extra b
+  [ -z "$base" ] && return 1
+  IFS=',' read -ra extra <<< "$POSTGIS_EXTRA_DBS"
+  for b in "${extra[@]}"; do
+    [ "$(echo "$b" | tr -d ' ')" = "$base" ] && return 0
+  done
+  return 1
+}
+
 create_datastore() {
   local workspace=$1
   local name=$2
   local schema=${3:-$name}
-
+  local database_actual=${4:-}
+  local expose_actual=${5:-false}
+  local database=$POSTGIS_DB
+  local expose_pk=$expose_actual
+  if es_base_extra "$database_actual"; then
+    database=$database_actual
+    expose_pk=true
+  fi
   local namespace
   namespace=$(gs_namespace_uri "$workspace")
   if [ -z "$namespace" ]; then
@@ -126,7 +148,7 @@ create_datastore() {
   fi
 
   local payload
-  payload=$(build_datastore_payload "$name" "$schema" "$namespace")
+  payload=$(build_datastore_payload "$name" "$schema" "$namespace" "$database" "$expose_pk")
 
   local http_code
   http_code=$(gs_curl -s --max-time 15 -o /dev/null -w "%{http_code}" \
@@ -134,7 +156,7 @@ create_datastore() {
 
   local result
   if [ "$http_code" = "200" ]; then
-    printf "Actualizando datastore '%s:%s' (schema=%s)... " "$workspace" "$name" "$schema"
+    printf "Actualizando datastore '%s:%s' (%s.%s)... " "$workspace" "$name" "$database" "$schema"
     if result=$(datastore_request "PUT" "$GEOSERVER_URL/rest/workspaces/$workspace/datastores/$name" "$payload"); then
       echo "OK"
     else
@@ -185,7 +207,7 @@ for ds in (node.get("dataStore") or []):
 import json, sys
 d = json.load(sys.stdin)
 ce = {e["@key"]: e.get("$") for e in d.get("dataStore", {}).get("connectionParameters", {}).get("entry", [])}
-print(ce.get("schema") or "")
+print("\t".join([ce.get("schema") or "", ce.get("database") or "", ce.get("Expose primary keys") or "false"]))
 ')
     printf '%s\t%s\n' "$ds" "$schema"
   done
@@ -230,7 +252,7 @@ for ws in "${WORKSPACES[@]}"; do
     echo "Workspace '$ws' sin datastores; skip."
     continue
   fi
-  while IFS=$'\t' read -r ds schema_actual; do
+  while IFS=$'\t' read -r ds schema_actual database_actual expose_actual; do
     [ -z "$ds" ] && continue
     schema_override="${SCHEMA_MAP[$ws]:-}"
     if [ -n "$schema_override" ]; then
@@ -240,7 +262,7 @@ for ws in "${WORKSPACES[@]}"; do
     else
       schema="$ws"
     fi
-    create_datastore "$ws" "$ds" "$schema"
+    create_datastore "$ws" "$ds" "$schema" "$database_actual" "$expose_actual"
   done <<< "$ds_lines"
 done
 

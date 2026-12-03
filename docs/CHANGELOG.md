@@ -7,6 +7,20 @@ y este proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/
 
 ## [No publicado]
 
+## [2.16.5] - 2026-12-03
+
+### Corregido
+
+- `init-datastores` ya no reapunta a `POSTGIS_DB` los stores que leen de otra base del mismo
+  servidor. En producción, el `make deploy` del 2026-12-03 movió a `iieg_gis` los nueve workspaces
+  de `mapalab_vmats` y sus capas respondían `Schema '<vista>' does not exist`. Las bases que se
+  conservan van en la variable nueva `POSTGIS_EXTRA_DBS` del `.env`, separadas por coma; sin la
+  variable el script se detiene antes de tocar ningún store.
+- Los stores de esas bases salen con `Expose primary keys`. Las vistas del ETL traen un índice
+  `UNIQUE (fecha_periodo_seleccion, cvegeo_municipio)` que GeoTools toma como llave primaria y
+  oculta: el filtro de fecha y el de municipio fallaban con `Property ... could not be found`.
+  En los demás stores se conserva el valor que ya tuvieran.
+
 ## [2.16.4] - 2026-12-01
 
 ### Corregido
