@@ -32,7 +32,7 @@ print(int(time.time()) + int(d["expires_in"]), d["access_token"])' 2>/dev/null)
 }
 
 gs_curl() {
-    if [ "${GEOSERVER_AUTH_MODE:-basic}" = "minerva" ]; then
+    if [ "${GEOSERVER_AUTH_FORZAR:-${GEOSERVER_AUTH_MODE:-basic}}" = "minerva" ]; then
         local token
         token=$(gs_token) || return 1
         curl -K <(printf 'header = "Authorization: Bearer %s"\n' "$token") "$@"
