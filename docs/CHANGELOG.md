@@ -7,6 +7,11 @@ y este proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/
 
 ## [No publicado]
 
+### Agregado
+
+- Paso «Calentar» al final de `make up` y `make deploy`: pide `GetCapabilities` dentro del
+  contenedor para que el primer cliente tras un reinicio no se lleve un 504 del gateway.
+
 ## [2.16.5] - 2026-12-03
 
 ### Corregido
