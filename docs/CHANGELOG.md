@@ -7,6 +7,12 @@ y este proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/
 
 ## [No publicado]
 
+## [2.16.6] - 2026-12-18
+
+### Corregido
+
+- `dhi.io/nginx` 1.31.9 → 1.31.11-alpine3.24: CVE-2026-107494 (OpenSSL, HIGH).
+
 ## [2.16.5] - 2026-12-03
 
 ### Corregido
