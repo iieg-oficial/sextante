@@ -17,6 +17,11 @@ wait_geoserver() {
     done
 }
 
+warm_capabilities() {
+    docker exec sextante curl -sf -m 300 -o /dev/null \
+        "http://localhost:8080/${GEOSERVER_CONTEXT_ROOT:-sextante}/ows?service=WMS&version=1.3.0&request=GetCapabilities"
+}
+
 ensure_data_dirs() {
     local cache image dir
     cache=$( [ -f .env ] && ( set -a; . ./.env; set +a; printf '%s' "${GWC_CACHE_HOST_DIR:-}" ) )
