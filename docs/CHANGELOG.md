@@ -12,6 +12,12 @@ y este proyecto se adhiere a [Versionado Semántico](https://semver.org/lang/es/
 - Paso «Calentar» al final de `make up` y `make deploy`: pide `GetCapabilities` dentro del
   contenedor para que el primer cliente tras un reinicio no se lleve un 504 del gateway.
 
+## [2.16.6] - 2026-12-18
+
+### Corregido
+
+- `dhi.io/nginx` 1.31.9 → 1.31.11-alpine3.24: CVE-2026-107494 (OpenSSL, HIGH).
+
 ## [2.16.5] - 2026-12-03
 
 ### Corregido
